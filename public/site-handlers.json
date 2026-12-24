@@ -1,6 +1,6 @@
 {
-  "version": "0.1.0",
-  "lastUpdated": "2026-02-18T00:00:00Z",
+  "version": "0.1.2",
+  "lastUpdated": "2026-12-24T00:00:00Z",
   "sites": [
     {
       "name": "ChatGPT",
@@ -143,22 +143,34 @@
         "steps": [
           {
             "action": "focus",
-            "selector": "div[contenteditable=\"true\"].tiptap",
+            "selector": [
+              "div[data-query-bar-editor][contenteditable=\"true\"]",
+              "div.tiptap[contenteditable=\"true\"]",
+              "textarea"
+            ],
             "waitForElement": true,
             "maxAttempts": 5,
             "retryInterval": 200
           },
           {
             "action": "setValue",
-            "selector": "div[contenteditable=\"true\"].tiptap",
-            "inputType": "contenteditable",
+            "selector": [
+              "div[data-query-bar-editor][contenteditable=\"true\"]",
+              "div.tiptap[contenteditable=\"true\"]",
+              "textarea"
+            ],
             "waitForElement": true,
             "maxAttempts": 5,
-            "retryInterval": 200
+            "retryInterval": 200,
+            "inputType": "contenteditable"
           },
           {
             "action": "triggerEvents",
-            "selector": "div[contenteditable=\"true\"].tiptap",
+            "selector": [
+              "div[data-query-bar-editor][contenteditable=\"true\"]",
+              "div.tiptap[contenteditable=\"true\"]",
+              "textarea"
+            ],
             "events": ["input", "change", "blur", "focus"],
             "waitForElement": true,
             "maxAttempts": 5,
@@ -169,12 +181,11 @@
             "duration": 100
           },
           {
-            "action": "sendKeys",
-            "selector": "div[contenteditable=\"true\"].tiptap",
-            "keys": "Enter",
-            "waitForElement": true,
+            "action": "click",
+            "selector": "button[data-testid=\"chat-submit\"]",
+            "retryOnDisabled": true,
             "maxAttempts": 5,
-            "retryInterval": 200
+            "retryInterval": 300
           }
         ]
       },
@@ -182,7 +193,11 @@
         "steps": [
           {
             "action": "focus",
-            "selector": "div[contenteditable=\"true\"].tiptap",
+            "selector": [
+              "div[data-query-bar-editor][contenteditable=\"true\"]",
+              "div.tiptap[contenteditable=\"true\"]",
+              "textarea"
+            ],
             "waitForElement": true,
             "maxAttempts": 5,
             "retryInterval": 200
@@ -211,7 +226,8 @@
       "userPromptButton": {
         "containerSelector": "[data-message-author-role=\"assistant\"]",
         "textSelector": "[data-message-author-role=\"assistant\"]"
-      }
+      },
+      "notes": "Composer is a tiptap contenteditable again (verified live 2026-12-24); the plain textarea stays as the last fallback. Submit button is button[data-testid=\"chat-submit\"]. contentExtractor needs a signed-in check: the 2026-12-24 anonymous page no longer matched messageContainer."
     },
     {
       "name": "Qwen",
@@ -347,7 +363,7 @@
         "containerSelector": "textarea",
         "textSelector": "textarea"
       },
-      "notes": "Selectors are experimental - z.ai DOM structure needs verification"
+      "notes": "Selectors are experimental - z.ai DOM structure needs verification. Anonymous sessions redirect to /auth (checked 2026-08-16), so live verification requires a logged-in session."
     },
     {
       "name": "Perplexity",
@@ -358,14 +374,24 @@
         "steps": [
           {
             "action": "focus",
-            "selector": ["#ask-input", "textarea[placeholder*=\"Ask\"]", "textarea[autofocus]"],
+            "selector": [
+              "#ask-input",
+              "div[data-lexical-editor=\"true\"][contenteditable=\"true\"]",
+              "textarea[placeholder*=\"Ask\"]",
+              "textarea[autofocus]"
+            ],
             "waitForElement": true,
             "maxAttempts": 5,
             "retryInterval": 300
           },
           {
             "action": "setValue",
-            "selector": ["#ask-input", "textarea[placeholder*=\"Ask\"]", "textarea[autofocus]"],
+            "selector": [
+              "#ask-input",
+              "div[data-lexical-editor=\"true\"][contenteditable=\"true\"]",
+              "textarea[placeholder*=\"Ask\"]",
+              "textarea[autofocus]"
+            ],
             "inputType": "contenteditable",
             "waitForElement": true,
             "maxAttempts": 5,
@@ -373,7 +399,12 @@
           },
           {
             "action": "triggerEvents",
-            "selector": ["#ask-input", "textarea[placeholder*=\"Ask\"]", "textarea[autofocus]"],
+            "selector": [
+              "#ask-input",
+              "div[data-lexical-editor=\"true\"][contenteditable=\"true\"]",
+              "textarea[placeholder*=\"Ask\"]",
+              "textarea[autofocus]"
+            ],
             "events": ["input", "change", "blur", "focus"]
           },
           {
@@ -382,7 +413,12 @@
           },
           {
             "action": "sendKeys",
-            "selector": ["#ask-input", "textarea[placeholder*=\"Ask\"]", "textarea[autofocus]"],
+            "selector": [
+              "#ask-input",
+              "div[data-lexical-editor=\"true\"][contenteditable=\"true\"]",
+              "textarea[placeholder*=\"Ask\"]",
+              "textarea[autofocus]"
+            ],
             "keys": "Enter",
             "waitForElement": true,
             "maxAttempts": 5,
@@ -394,7 +430,12 @@
         "steps": [
           {
             "action": "focus",
-            "selector": ["#ask-input", "textarea[placeholder*=\"Ask\"]", "textarea[autofocus]"],
+            "selector": [
+              "#ask-input",
+              "div[data-lexical-editor=\"true\"][contenteditable=\"true\"]",
+              "textarea[placeholder*=\"Ask\"]",
+              "textarea[autofocus]"
+            ],
             "waitForElement": true,
             "maxAttempts": 5,
             "retryInterval": 300
@@ -427,7 +468,7 @@
         "containerSelector": "#ask-input",
         "textSelector": "#ask-input"
       },
-      "notes": "Perplexity uses Lexical editor (#ask-input contenteditable). Enter key submits. Selectors may need verification."
+      "notes": "Lexical editor; the #ask-input id is gone, so [data-lexical-editor] matches it (verified live 2026-12-24). Enter submits. contentExtractor needs a signed-in check: the 2026-12-24 anonymous page no longer matched messageContainer."
     }
   ]
 }

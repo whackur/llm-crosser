@@ -1,6 +1,6 @@
 {
   "name": "llm-crosser",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Query multiple LLM chats at once and compare responses side by side",
   "scripts": {
     "dev": "wxt",
@@ -36,25 +36,25 @@
   "homepage": "https://github.com/whackur/llm-crosser#readme",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.1.18",
-    "@types/chrome": "^0.1.36",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "eslint": "^10.0.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.3.0",
-    "prettier": "^3.8.1",
-    "tailwindcss": "^4.1.18",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.56.0",
-    "wxt": "^0.20.17"
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "wxt": "^0.21.5"
   },
   "dependencies": {
-    "@webext-core/messaging": "^2.3.0",
-    "i18next": "^25.8.10",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "react-i18next": "^16.5.4",
-    "react-router-dom": "^7.13.0"
+    "i18next": "^27.2.16",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-i18next": "^18.0.4",
+    "react-router-dom": "^7.18.8"
   }
 }

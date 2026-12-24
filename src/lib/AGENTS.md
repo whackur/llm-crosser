@@ -48,8 +48,11 @@ float-state.ts                   (float window lifecycle)
 - `float-state.ts` (33 LOC): Float window state CRUD via `chrome.storage.local`. Key: `llm-crosser-float-state`. Exports `getFloatState`, `setFloatState`, `clearFloatState`, `onFloatStateChanged`. Type: `FloatState { active, tabId, windowId, originalWindowId }`.
 - `constants.ts` (~30 LOC): `DEFAULT_SETTINGS` and `STORAGE_KEYS` — single source of truth. Imported by both `storage.ts` and `background.ts`.
 - `url-utils.ts` (~25 LOC): `matchesHost()` — centralized hostname matching. Used by `content-script-handlers.ts`, `conversation-url-capture.ts`, `BatchSearchPage.tsx`, and `useConversationShare.ts`.
-- `storage.ts` (136 LOC): CRUD for `chrome.storage.local`. Keys: `llm-crosser-settings`, `llm-crosser-history`. Imports defaults from `constants.ts`.
-- `export-history-storage.ts` (~60 LOC): Export history CRUD. Split from `storage.ts`. Key: `llm-crosser-export-history`.
+- `storage.ts`: settings read and partial update. Defaults come from `constants.ts`.
+- `entry-store.ts` / `history-stores.ts`: generic newest-first list store and its search/export history instances.
+- `site-origins.ts`: every embedded site origin; feeds the manifest and content scripts.
+- `site-frame-finder.ts`: finds a site's iframe and posts messages to it.
+- `conversation-request.ts`, `markdown-export.ts`, `query-template.ts`, `relative-time.ts`, `project-links.ts`: single-purpose helpers.
 - `content-script-handlers.ts` (196 LOC): Handler logic extracted from `inject.content.ts`. Processes runtime messages (INJECT_QUERY, EXTRACT_CONTENT, etc.) via typed `RuntimeMessenger` interface.
 
 ### 4. URL Capture (conversation permalink tracking)
@@ -64,24 +67,24 @@ BatchSearchPage → startConversationUrlCapture() → postMessage(GET_URL_VIA_PO
 
 ### 5. Viral Comparison Examples (sidepanel content)
 
-- `viral-comparison-examples.ts` (~450 LOC): Static data module — 100 curated LLM comparison queries across 8 categories (Brain Teaser, AI Identity, Creative Writing, Coding Challenge, Practical Advice, Knowledge Test, Hot Take, Fun & Personality). Exports `VIRAL_CATEGORIES` record, `VIRAL_EXAMPLES` array, and `getRandomExample()` utility. No React imports — consumed by `ViralExampleCard.tsx` in sidepanel.
+- `viral-examples/` (~450 LOC): Static data module — 100 curated LLM comparison queries across 8 categories (Brain Teaser, AI Identity, Creative Writing, Coding Challenge, Practical Advice, Knowledge Test, Hot Take, Fun & Personality). Exports `VIRAL_CATEGORIES` record, `VIRAL_EXAMPLES` array, and `getRandomExample()` utility. No React imports — consumed by `ViralExampleCard.tsx` in sidepanel.
 
 ## WHERE TO LOOK
 
-| Task                      | File                                                            | Notes                                                                     |
-| ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Add new action type       | `step-actions.ts` + `input-actions.ts` or `keyboard-actions.ts` | Router in step-actions, impl in input/keyboard                            |
-| Fix element not found     | `element-finder.ts`                                             | Check Shadow DOM piercing logic                                           |
-| Fix rich editor input     | `contenteditable-handler.ts`                                    | Lexical vs Tiptap vs generic — different strategies                       |
-| Fix content extraction    | `content-extractor.ts`                                          | Config-driven — check `site-handlers.json` selectors                      |
-| Add new message type      | `types/messaging.ts` + `background.ts` handler                  | Add type to union, add case to background switch                  |
-| Fix message routing       | `site-frame-message-router.ts`                                  | Broadcasts to batch-search tab; content scripts self-filter       |
-| Change storage schema     | `constants.ts` + `storage.ts`                                   | Update defaults in `constants.ts`, CRUD in `storage.ts`                   |
-| Capture conversation URLs | `conversation-url-capture.ts`                                   | Polls at 5s+12s; inject.content.ts handles `GET_URL_VIA_POST`             |
-| Float window state        | `float-state.ts`                                                | CRUD + onChange listener; consumed by `useFloatMode` hook                 |
-| Export history CRUD       | `export-history-storage.ts`                                     | `addExportHistoryEntry`, `deleteExportHistoryEntry`, `clearExportHistory` |
-| Normalize site URLs       | `url-utils.ts`                                                  | Single `normalizeHostname()` — used across 4+ modules                     |
-| Add/edit viral queries    | `viral-comparison-examples.ts`                                  | 100 queries, 8 categories; consumed by sidepanel `ViralExampleCard`       |
+| Task                      | File                                                            | Notes                                                               |
+| ------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Add new action type       | `step-actions.ts` + `input-actions.ts` or `keyboard-actions.ts` | Router in step-actions, impl in input/keyboard                      |
+| Fix element not found     | `element-finder.ts`                                             | Check Shadow DOM piercing logic                                     |
+| Fix rich editor input     | `contenteditable-handler.ts`                                    | Lexical vs Tiptap vs generic — different strategies                 |
+| Fix content extraction    | `content-extractor.ts`                                          | Config-driven — check `site-handlers.json` selectors                |
+| Add new message type      | `types/messaging.ts` + `background.ts` handler                  | Add type to union, add case to background switch                    |
+| Fix message routing       | `site-frame-message-router.ts`                                  | Broadcasts to batch-search tab; content scripts self-filter         |
+| Change storage schema     | `constants.ts` + `storage.ts`                                   | Update defaults in `constants.ts`, CRUD in `storage.ts`             |
+| Capture conversation URLs | `conversation-url-capture.ts`                                   | Polls at 5s+12s; inject.content.ts handles `GET_URL_VIA_POST`       |
+| Float window state        | `float-state.ts`                                                | CRUD + onChange listener; consumed by `useFloatMode` hook           |
+| History CRUD              | `entry-store.ts`                                                | `getAll`, `add`, `update`, `remove`, `clear`                        |
+| Normalize site URLs       | `url-utils.ts`                                                  | Single `normalizeHostname()` — used across 4+ modules               |
+| Add/edit viral queries    | `viral-examples/`                                               | 100 queries, 8 categories; consumed by sidepanel `ViralExampleCard` |
 
 ## CONVENTIONS
 

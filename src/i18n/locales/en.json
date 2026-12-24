@@ -52,7 +52,11 @@
     "querying": "Querying...",
     "attachFile": "Attach file",
     "fileTooLarge": "{{name}} is too large (max 10MB)",
-    "disableSite": "Disable site"
+    "disableSite": "Disable site",
+    "sendHint": "{{key}} + Enter to send",
+    "noSitesTitle": "No sites enabled",
+    "layoutSideBySide": "Side by side",
+    "layoutGrid": "Grid"
   },
   "history": {
     "title": "History",
@@ -66,7 +70,10 @@
     "searchTab": "Search",
     "exportTab": "Export",
     "exportEmpty": "No export history yet",
-    "filteredBy": "Filtered by"
+    "filteredBy": "Filtered by",
+    "typeAll": "All sites",
+    "typeSingle": "Single site",
+    "delete": "Delete"
   },
   "share": {
     "title": "Share Conversation",
@@ -129,5 +136,9 @@
     "confirm": "Confirm",
     "cancel": "Cancel",
     "close": "Close"
+  },
+  "links": {
+    "star": "Star",
+    "reportIssue": "Report issue"
   }
 }

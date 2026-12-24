@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
+import { GITHUB_API_URL } from "../lib/project-links";
 
-const REPO = "whackur/llm-crosser";
 const CACHE_KEY = "llm-crosser-github-stars";
 const CACHE_TTL_12H_MS = 12 * 60 * 60 * 1000;
 
@@ -11,7 +11,7 @@ interface StarCache {
 
 async function fetchStarCount(): Promise<number | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}`, {
+    const res = await fetch(GITHUB_API_URL, {
       headers: { Accept: "application/vnd.github+json" },
     });
     if (!res.ok) return null;

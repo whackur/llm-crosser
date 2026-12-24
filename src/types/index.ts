@@ -10,6 +10,7 @@ export type {
   UserPromptButton,
   SiteConfig,
   SiteHandlersConfig,
+  SiteListItem,
 } from "./site";
 
 export type { LanguageCode, PromptTemplate, UserSettings } from "./settings";
@@ -28,5 +29,3 @@ export type {
   UpdateSettingsMessage,
   ExtensionMessage,
 } from "./messaging";
-
-export type { TranslationKeys } from "./i18n";

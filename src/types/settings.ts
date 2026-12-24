@@ -2,6 +2,8 @@ export type LanguageCode = "en" | "ko" | "ja" | "zh" | "pt" | "ru" | "fr";
 
 export type GridLayout = "side-by-side" | "grid";
 
+export type GridColumns = 1 | 2 | 3 | 4;
+
 export type ThemeId = "midnight" | "dawn" | "ocean" | "forest" | "rose" | "mint";
 
 export interface PromptTemplate {
@@ -14,11 +16,10 @@ export interface PromptTemplate {
 export interface UserSettings {
   enabledSites: string[];
   gridLayout: GridLayout;
-  gridColumns: 1 | 2 | 3 | 4;
+  gridColumns: GridColumns;
   language: LanguageCode;
   theme: ThemeId;
   promptTemplates: PromptTemplate[];
   exportAllTemplates: PromptTemplate[];
   defaultExportName: string;
-
 }

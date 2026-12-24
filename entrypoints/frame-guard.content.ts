@@ -1,15 +1,8 @@
 import { defineContentScript } from "wxt/utils/define-content-script";
+import { SITE_MATCH_PATTERNS } from "../src/lib/site-origins";
 
 export default defineContentScript({
-  matches: [
-    "https://chatgpt.com/*",
-    "https://gemini.google.com/*",
-    "https://grok.com/*",
-    "https://chat.qwen.ai/*",
-    "https://chat.z.ai/*",
-    "https://www.perplexity.ai/*",
-    "https://perplexity.ai/*",
-  ],
+  matches: SITE_MATCH_PATTERNS,
   allFrames: true,
   runAt: "document_start",
   world: "MAIN",
@@ -56,21 +49,18 @@ export default defineContentScript({
       const { text, requestId } = event.data as { text: string; requestId: string };
 
       const reply = (success: boolean) =>
-        window.postMessage(
-          { type: "LLM_CROSSER_QUILL_INJECT_RESULT", requestId, success },
-          "*",
-        );
+        window.postMessage({ type: "LLM_CROSSER_QUILL_INJECT_RESULT", requestId, success }, "*");
 
       const container = document.querySelector(".ql-container") as HTMLElement | null;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const quill = (container as any)?.__quill as
         | {
-          focus: () => void;
-          deleteText: (i: number, l: number, s: string) => void;
-          insertText: (i: number, t: string, s: string) => void;
-          getLength: () => number;
-          setSelection: (i: number) => void;
-        }
+            focus: () => void;
+            deleteText: (i: number, l: number, s: string) => void;
+            insertText: (i: number, t: string, s: string) => void;
+            getLength: () => number;
+            setSelection: (i: number) => void;
+          }
         | undefined;
 
       if (!quill) {

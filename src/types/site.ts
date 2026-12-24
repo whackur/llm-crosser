@@ -4,14 +4,7 @@
  */
 
 export type SearchActionType =
-  | "focus"
-  | "setValue"
-  | "triggerEvents"
-  | "click"
-  | "wait"
-  | "sendKeys"
-  | "paste"
-  | "custom";
+  "focus" | "setValue" | "triggerEvents" | "click" | "wait" | "sendKeys" | "paste" | "custom";
 
 export type InputType = "contenteditable" | "angular" | "special";
 
@@ -82,6 +75,12 @@ export interface SiteConfig {
   contentExtractor: ContentExtractor;
   historyHandler?: HistoryHandler;
   userPromptButton?: UserPromptButton;
+}
+
+export interface SiteListItem {
+  name: string;
+  url: string;
+  enabled: boolean;
 }
 
 export interface SiteHandlersConfig {

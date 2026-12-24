@@ -20,7 +20,7 @@ export function HistorySearchCard({
   return (
     <div
       onClick={() => !isFloatActive && onNavigate(entry.id)}
-      className={`p-3 bg-surface-secondary/50 hover:bg-surface-secondary border border-border/50 rounded-lg transition-all group ${!isFloatActive ? "cursor-pointer" : ""}`}
+      className={`p-3.5 bg-surface border border-border hover:border-primary/40 rounded-xl transition-colors group ${!isFloatActive ? "cursor-pointer" : ""}`}
     >
       <div className="flex justify-between items-start gap-2">
         <span className="font-medium text-sm text-text truncate flex-1">{entry.query}</span>
