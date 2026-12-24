@@ -52,7 +52,11 @@
     "querying": "クエリ中...",
     "attachFile": "ファイルを添付",
     "fileTooLarge": "{{name}}が大きすぎます（最大5MB）",
-    "disableSite": "サイトを無効にする"
+    "disableSite": "サイトを無効にする",
+    "sendHint": "{{key}} + Enter で送信",
+    "noSitesTitle": "有効なサイトがありません",
+    "layoutSideBySide": "横に並べる",
+    "layoutGrid": "グリッド"
   },
   "history": {
     "title": "履歴",
@@ -65,7 +69,11 @@
     "searchTab": "検索",
     "exportTab": "エクスポート",
     "exportEmpty": "エクスポート履歴がまだありません",
-    "filteredBy": "フィルター"
+    "filteredBy": "フィルター",
+    "typeAll": "全サイト",
+    "typeSingle": "単一サイト",
+    "delete": "削除",
+    "noResults": "一致する項目がありません"
   },
   "share": {
     "title": "会話を共有",
@@ -128,5 +136,9 @@
     "confirm": "確認",
     "cancel": "キャンセル",
     "close": "閉じる"
+  },
+  "links": {
+    "star": "スター",
+    "reportIssue": "問題を報告"
   }
 }

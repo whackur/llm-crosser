@@ -77,6 +77,12 @@ export interface SiteConfig {
   userPromptButton?: UserPromptButton;
 }
 
+export interface SiteListItem {
+  name: string;
+  url: string;
+  enabled: boolean;
+}
+
 export interface SiteHandlersConfig {
   version: string;
   lastUpdated?: string;

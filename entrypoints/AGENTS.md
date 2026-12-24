@@ -49,7 +49,7 @@ Runs at `document_start` in MAIN world on all matching LLM site URLs. Overrides:
 
 Neutralizes frame-busting checks like `if (window.top !== window.self) { top.location = ... }`.
 
-Must update `matches` array when adding a new LLM site.
+Its `matches` come from `src/lib/site-origins.ts`.
 
 ## inject.content.ts (113 LOC)
 
@@ -73,12 +73,11 @@ Separate React SPA for Chrome's side panel API. Shares components with batch-sea
 | Task                        | File                                                     | Notes                                             |
 | --------------------------- | -------------------------------------------------------- | ------------------------------------------------- |
 | Fix iframe frame-busting    | `frame-guard.content.ts`                                 | Add/fix property overrides; check `matches` array |
-| Add new LLM site            | `frame-guard.content.ts` + `inject.content.ts`           | Both need site URL in `matches` array             |
+| Add new LLM site            | `src/lib/site-origins.ts`                                | Both content scripts import `SITE_MATCH_PATTERNS` |
 | Change omnibox keyword      | `background.ts`                                          | `omnibox.onInputEntered`, currently `llmc`        |
 | Fix message routing failure | `background.ts` + `src/lib/site-frame-message-router.ts` | Check frameId resolution                          |
 | Change auto-send delay      | `background.ts` + `src/pages/BatchSearchPage.tsx`        | 3s delay on omnibox path                          |
-| Add React route (main)      | `batch-search/main.tsx`                                  | HashRouter — add route + import page              |
-| Add React route (panel)     | `sidepanel/main.tsx`                                     | Separate HashRouter — shares pages from `src/`    |
+| Add React route             | `src/mount-extension-app.tsx`                            | Shared by both extension pages                    |
 | Float window behavior       | `background.ts` + `src/lib/float-state.ts`               | `DETACH_BATCH_SEARCH` message handler             |
 
 ## CONVENTIONS

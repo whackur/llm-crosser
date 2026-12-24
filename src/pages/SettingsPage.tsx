@@ -2,132 +2,94 @@ import { useTranslation } from "react-i18next";
 import { browser } from "wxt/browser";
 import { useSettings } from "@/src/hooks/useSettings";
 import { useSiteConfig } from "@/src/hooks/useSiteConfig";
-import { SiteToggleSection } from "@/src/components/settings/SiteToggleSection";
+import { SettingsSection } from "@/src/components/settings/SettingsSection";
+import { SiteToggleList } from "@/src/components/settings/SiteToggleList";
 import { PromptTemplateEditor } from "@/src/components/settings/PromptTemplateEditor";
 import { ThemeSelector } from "@/src/components/settings/ThemeSelector";
 import LanguageSelector from "@/src/components/settings/LanguageSelector";
-import type { PromptTemplate, ThemeId } from "@/src/types/settings";
+import { Spinner } from "@/src/components/ui/Spinner";
 
 export default function SettingsPage() {
   const { t } = useTranslation();
-  const { settings, updateSettings, loading: settingsLoading } = useSettings();
+  const { settings, updateSettings, setSiteEnabled } = useSettings();
   const { siteConfigs, loading: configLoading } = useSiteConfig();
 
-  const handleToggle = async (siteName: string, isEnabled: boolean) => {
-    if (!settings) return;
-    const currentEnabled = new Set(settings.enabledSites || []);
-    if (isEnabled) {
-      currentEnabled.add(siteName);
-    } else {
-      currentEnabled.delete(siteName);
-    }
-    await updateSettings({
-      enabledSites: Array.from(currentEnabled),
-    });
-  };
-
-  if (settingsLoading || configLoading) {
-    return <div className="p-6">{t("batch.loading")}</div>;
+  if (!settings || configLoading) {
+    return (
+      <div className="p-5 flex justify-center">
+        <Spinner />
+      </div>
+    );
   }
 
   return (
-    <div className="p-5 max-w-4xl mx-auto animate-in fade-in duration-300">
-      <h1 className="text-xl font-bold mb-5 text-text">{t("settings.title")}</h1>
+    <div className="p-5 max-w-3xl mx-auto animate-in fade-in duration-300">
+      <h1 className="text-xl font-bold tracking-tight mb-5 text-text">{t("settings.title")}</h1>
 
-      <SiteToggleSection
-        availableSites={siteConfigs}
-        enabledSites={settings?.enabledSites ?? []}
-        onToggle={handleToggle}
-      />
+      <SettingsSection
+        title={t("settings.searchEngines")}
+        description={t("settings.searchEnginesDesc")}
+      >
+        <SiteToggleList
+          sites={siteConfigs}
+          enabledSites={settings.enabledSites}
+          onToggle={(siteName, enabled) => void setSiteEnabled(siteName, enabled)}
+        />
+      </SettingsSection>
 
-      <section className="mb-7">
-        <h2 className="text-sm font-semibold mb-1.5 text-text">
-          {t("settings.defaultExportName")}
-        </h2>
-        <p className="text-xs text-text-secondary mb-3 max-w-2xl">
-          {t("settings.defaultExportNameDesc")}
-        </p>
+      <SettingsSection title={t("settings.theme")} description={t("settings.themeDesc")}>
+        <ThemeSelector
+          currentTheme={settings.theme}
+          onThemeChange={(theme) => void updateSettings({ theme })}
+        />
+      </SettingsSection>
+
+      <SettingsSection title={t("settings.language")} description={t("settings.languageDesc")}>
+        <LanguageSelector
+          currentLanguage={settings.language}
+          onLanguageChange={(language) => void updateSettings({ language })}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("settings.promptTemplates")}
+        description={t("settings.promptTemplatesDesc")}
+        placeholderHint={t("settings.promptTemplatesHint")}
+      >
+        <PromptTemplateEditor
+          templates={settings.promptTemplates}
+          onSave={(promptTemplates) => void updateSettings({ promptTemplates })}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("settings.exportAllTemplates")}
+        description={t("settings.exportAllTemplatesDesc")}
+        placeholderHint={t("settings.exportAllTemplatesHint")}
+      >
+        <PromptTemplateEditor
+          templates={settings.exportAllTemplates}
+          onSave={(exportAllTemplates) => void updateSettings({ exportAllTemplates })}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t("settings.defaultExportName")}
+        description={t("settings.defaultExportNameDesc")}
+      >
         <input
           type="text"
-          value={settings?.defaultExportName ?? ""}
+          value={settings.defaultExportName}
           onChange={(e) => void updateSettings({ defaultExportName: e.target.value })}
           placeholder={t("settings.defaultExportNamePlaceholder")}
-          className="w-full max-w-sm px-3 py-2 bg-surface border border-border rounded-lg text-sm text-text placeholder:text-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+          aria-label={t("settings.defaultExportName")}
+          className="w-full max-w-sm px-3 py-2.5 bg-surface border border-border rounded-lg text-sm text-text placeholder:text-text-secondary"
         />
-      </section>
+      </SettingsSection>
 
-      <section className="mb-7">
-        <h2 className="text-sm font-semibold mb-1.5 text-text">{t("settings.promptTemplates")}</h2>
-        <p className="text-xs text-text-secondary mb-3 max-w-2xl">
-          {t("settings.promptTemplatesDesc")}
-        </p>
-        <div className="mb-3 px-2.5 py-2 rounded-lg bg-primary/5 border border-primary/10 text-xs text-text-secondary leading-relaxed max-w-2xl">
-          <span className="font-semibold text-primary">{"{query}"}</span>{" "}
-          {t("settings.promptTemplatesHint")}
-        </div>
-        <div className="bg-surface rounded-lg border border-border p-3 shadow-sm">
-          <PromptTemplateEditor
-            templates={settings?.promptTemplates ?? []}
-            onSave={(templates: PromptTemplate[]) =>
-              void updateSettings({ promptTemplates: templates })
-            }
-          />
-        </div>
-      </section>
-
-      <section className="mb-7">
-        <h2 className="text-sm font-semibold mb-1.5 text-text">
-          {t("settings.exportAllTemplates")}
-        </h2>
-        <p className="text-xs text-text-secondary mb-3 max-w-2xl">
-          {t("settings.exportAllTemplatesDesc")}
-        </p>
-        <div className="mb-3 px-2.5 py-2 rounded-lg bg-primary/5 border border-primary/10 text-xs text-text-secondary leading-relaxed max-w-2xl">
-          <span className="font-semibold text-primary">{"{query}"}</span>{" "}
-          {t("settings.exportAllTemplatesHint")}
-        </div>
-        <div className="bg-surface rounded-lg border border-border p-3 shadow-sm">
-          <PromptTemplateEditor
-            templates={settings?.exportAllTemplates ?? []}
-            onSave={(templates: PromptTemplate[]) =>
-              void updateSettings({ exportAllTemplates: templates })
-            }
-          />
-        </div>
-      </section>
-
-      <section className="mb-7">
-        <h2 className="text-sm font-semibold mb-1.5 text-text">{t("settings.theme")}</h2>
-        <p className="text-xs text-text-secondary mb-4 max-w-2xl">{t("settings.themeDesc")}</p>
-        <ThemeSelector
-          currentTheme={settings?.theme ?? "midnight"}
-          onThemeChange={(theme: ThemeId) => {
-            void updateSettings({ theme });
-          }}
-        />
-      </section>
-
-      <section className="mb-7">
-        <h2 className="text-sm font-semibold mb-1.5 text-text">{t("settings.language")}</h2>
-        <p className="text-xs text-text-secondary mb-4 max-w-2xl">{t("settings.languageDesc")}</p>
-        <div className="max-w-xs">
-          <LanguageSelector
-            currentLanguage={settings?.language ?? "en"}
-            onLanguageChange={(lang) => {
-              void updateSettings({
-                language: lang as "en" | "ko" | "ja" | "zh" | "pt" | "ru" | "fr",
-              });
-              void import("i18next").then((i18n) => i18n.default.changeLanguage(lang));
-            }}
-          />
-        </div>
-      </section>
-
-      <div className="pt-4 border-t border-border/30 text-center">
-        <p className="text-[11px] text-text-secondary/50">
-          LLM Crosser v{browser.runtime.getManifest().version}
-        </p>
-      </div>
+      <p className="pt-4 border-t border-border text-xs text-text-secondary">
+        LLM Crosser v{browser.runtime.getManifest().version}
+      </p>
     </div>
   );
 }

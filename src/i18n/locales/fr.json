@@ -52,7 +52,11 @@
     "querying": "Interrogation...",
     "attachFile": "Joindre un fichier",
     "fileTooLarge": "{{name}} est trop volumineux (max 10 Mo)",
-    "disableSite": "Désactiver le site"
+    "disableSite": "Désactiver le site",
+    "sendHint": "{{key}} + Entrée pour envoyer",
+    "noSitesTitle": "Aucun site activé",
+    "layoutSideBySide": "Côte à côte",
+    "layoutGrid": "Grille"
   },
   "history": {
     "title": "Historique",
@@ -65,7 +69,11 @@
     "searchTab": "Recherche",
     "exportTab": "Exportation",
     "exportEmpty": "Aucun historique d'exportation",
-    "filteredBy": "Filtré par"
+    "filteredBy": "Filtré par",
+    "typeAll": "Tous les sites",
+    "typeSingle": "Un seul site",
+    "delete": "Supprimer",
+    "noResults": "Aucun résultat trouvé"
   },
   "share": {
     "title": "Partager la conversation",
@@ -128,5 +136,9 @@
     "confirm": "Confirmer",
     "cancel": "Annuler",
     "close": "Fermer"
+  },
+  "links": {
+    "star": "Étoile",
+    "reportIssue": "Signaler un problème"
   }
 }

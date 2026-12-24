@@ -1,6 +1,13 @@
 import React from "react";
 
-export const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
+export interface IconProps {
+  className?: string;
+}
+
+const StrokeIcon: React.FC<IconProps & { children: React.ReactNode }> = ({
+  className,
+  children,
+}) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
@@ -10,92 +17,42 @@ export const SearchIcon: React.FC<{ className?: string }> = ({ className }) => (
     strokeLinecap="round"
     strokeLinejoin="round"
     className={className}
+    aria-hidden="true"
   >
+    {children}
+  </svg>
+);
+
+export const SearchIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <circle cx="11" cy="11" r="8" />
     <path d="m21 21-4.3-4.3" />
-  </svg>
+  </StrokeIcon>
 );
 
-export const SettingsIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+export const SettingsIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.1a2 2 0 0 1-1-1.72v-.51a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
     <circle cx="12" cy="12" r="3" />
-  </svg>
+  </StrokeIcon>
 );
 
-export const HistoryIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+export const HistoryIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <circle cx="12" cy="12" r="10" />
     <polyline points="12 6 12 12 16 14" />
-  </svg>
+  </StrokeIcon>
 );
 
-export const IssueIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+export const IssueIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <circle cx="12" cy="12" r="10" />
     <line x1="12" y1="8" x2="12" y2="12" />
     <line x1="12" y1="16" x2="12.01" y2="16" />
-  </svg>
+  </StrokeIcon>
 );
 
-export const ChevronLeftIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="m15 18-6-6 6-6" />
-  </svg>
-);
-
-export const ChevronRightIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
-    <path d="m9 18 6-6-6-6" />
-  </svg>
-);
-
-export const TrashIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const TrashIcon: React.FC<IconProps> = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
@@ -110,7 +67,7 @@ export const TrashIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-export const ArrowUpIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const ArrowUpIcon: React.FC<IconProps> = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
@@ -125,7 +82,7 @@ export const ArrowUpIcon: React.FC<{ className?: string }> = ({ className }) => 
   </svg>
 );
 
-export const ArrowDownIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const ArrowDownIcon: React.FC<IconProps> = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
@@ -140,7 +97,7 @@ export const ArrowDownIcon: React.FC<{ className?: string }> = ({ className }) =
   </svg>
 );
 
-export const PlusIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const PlusIcon: React.FC<IconProps> = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 20 20"
@@ -151,18 +108,7 @@ export const PlusIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-export const GitHubIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={className}
-  >
-    <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-  </svg>
-);
-
-export const StarIcon: React.FC<{ className?: string }> = ({ className }) => (
+export const StarIcon: React.FC<IconProps> = ({ className }) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
@@ -173,35 +119,87 @@ export const StarIcon: React.FC<{ className?: string }> = ({ className }) => (
   </svg>
 );
 
-export const DetachIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+export const DetachIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <path d="M15 3h6v6" />
     <path d="M10 14 21 3" />
     <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-  </svg>
+  </StrokeIcon>
 );
 
-export const NewChatIcon: React.FC<{ className?: string }> = ({ className }) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    className={className}
-  >
+export const NewChatIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
     <path d="M12 5H9S3 5 3 11v4c0 2 2 4 4 4h1" />
     <path d="M15 2l5 5-9.5 9.5H7v-3.5z" />
-  </svg>
+  </StrokeIcon>
+);
+
+export const CloseIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M18 6 6 18" />
+    <path d="m6 6 12 12" />
+  </StrokeIcon>
+);
+
+export const ExportIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+    <polyline points="16 6 12 2 8 6" />
+    <line x1="12" y1="2" x2="12" y2="15" />
+  </StrokeIcon>
+);
+
+export const DownloadIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+    <polyline points="7 10 12 15 17 10" />
+    <line x1="12" y1="15" x2="12" y2="3" />
+  </StrokeIcon>
+);
+
+export const CopyIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+  </StrokeIcon>
+);
+
+export const SaveIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+    <polyline points="17 21 17 13 7 13 7 21" />
+    <polyline points="7 3 7 8 15 8" />
+  </StrokeIcon>
+);
+
+export const CheckIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <polyline points="20 6 9 17 4 12" />
+  </StrokeIcon>
+);
+
+export const ChevronDownIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="m6 9 6 6 6-6" />
+  </StrokeIcon>
+);
+
+export const DisableIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <circle cx="12" cy="12" r="10" />
+    <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
+  </StrokeIcon>
+);
+
+export const AttachIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
+  </StrokeIcon>
+);
+
+export const ShuffleIcon: React.FC<IconProps> = (props) => (
+  <StrokeIcon {...props}>
+    <path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" />
+    <path d="M21 3v5h-5" />
+  </StrokeIcon>
 );

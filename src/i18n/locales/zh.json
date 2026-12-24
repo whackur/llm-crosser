@@ -52,7 +52,11 @@
     "querying": "查询中...",
     "attachFile": "附加文件",
     "fileTooLarge": "{{name}}文件太大（最大5MB）",
-    "disableSite": "禁用网站"
+    "disableSite": "禁用网站",
+    "sendHint": "{{key}} + Enter 发送",
+    "noSitesTitle": "未启用任何网站",
+    "layoutSideBySide": "并排显示",
+    "layoutGrid": "网格"
   },
   "history": {
     "title": "历史",
@@ -65,7 +69,11 @@
     "searchTab": "搜索",
     "exportTab": "导出",
     "exportEmpty": "还没有导出历史",
-    "filteredBy": "筛选"
+    "filteredBy": "筛选",
+    "typeAll": "全部网站",
+    "typeSingle": "单个网站",
+    "delete": "删除",
+    "noResults": "未找到匹配的记录"
   },
   "share": {
     "title": "分享对话",
@@ -128,5 +136,9 @@
     "confirm": "确认",
     "cancel": "取消",
     "close": "关闭"
+  },
+  "links": {
+    "star": "加星",
+    "reportIssue": "报告问题"
   }
 }

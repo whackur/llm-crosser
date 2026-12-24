@@ -1,20 +1,14 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { TrashIcon, ArrowUpIcon, ArrowDownIcon } from "../ui/Icons";
-
-export interface TemplateItem {
-  id: string;
-  name: string;
-  template: string;
-  order: number;
-}
+import type { PromptTemplate } from "@/src/types/settings";
 
 interface TemplateListItemProps {
-  item: TemplateItem;
+  item: PromptTemplate;
   index: number;
   isLast: boolean;
   isDeleting: boolean;
-  onEdit: (item: TemplateItem) => void;
+  onEdit: (item: PromptTemplate) => void;
   onDelete: (id: string) => void;
   onRequestDelete: (id: string) => void;
   onCancelDelete: () => void;
@@ -37,7 +31,7 @@ const TemplateListItemInner: React.FC<TemplateListItemProps> = ({
   const { t } = useTranslation();
 
   return (
-    <div className="p-3 bg-surface rounded-lg border border-border mb-2 group hover:border-primary/30 transition-all shadow-sm hover:shadow-md">
+    <div className="p-3 bg-surface rounded-xl border border-border group hover:border-primary/40 transition-colors">
       {isDeleting ? (
         <div className="flex items-center justify-between gap-2 animate-in fade-in">
           <span className="text-sm text-text-secondary font-medium">
@@ -68,12 +62,10 @@ const TemplateListItemInner: React.FC<TemplateListItemProps> = ({
             className="flex-1 text-left min-w-0 group-hover:text-primary transition-colors"
           >
             <p className="text-sm font-medium text-text truncate">{item.name}</p>
-            <p className="text-xs text-text-secondary truncate mt-1 opacity-70 font-mono">
-              {item.template}
-            </p>
+            <p className="text-xs text-text-secondary truncate mt-1 font-mono">{item.template}</p>
           </button>
 
-          <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity bg-surface-secondary/50 rounded-lg p-1 backdrop-blur-sm">
+          <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
             <button
               type="button"
               onClick={() => onMoveUp(index)}

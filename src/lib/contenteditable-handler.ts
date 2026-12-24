@@ -136,12 +136,11 @@ export function setContentEditableValue(element: HTMLElement, text: string): voi
   element.focus();
 
   if (isLexicalEditor(element)) {
+    // Lexical applies the execCommand edit itself; editing its DOM as well inserts the text twice.
+    if (tryExecCommand(element, text)) return;
     setLexicalContent(element, text);
     dispatchEditorEvents(element, text);
-    const execSuccess = tryExecCommand(element, text);
-    if (!execSuccess && text.trim()) {
-      tryPasteSimulation(element, text);
-    }
+    if (text.trim()) tryPasteSimulation(element, text);
   } else if (isTiptapEditor(element)) {
     // Tiptap/ProseMirror: DOM manipulation only.
     // ProseMirror's MutationObserver detects the change and syncs internal state.

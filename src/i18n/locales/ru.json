@@ -52,7 +52,11 @@
     "querying": "Запрос...",
     "attachFile": "Прикрепить файл",
     "fileTooLarge": "{{name}} слишком большой (макс. 10 МБ)",
-    "disableSite": "Отключить сайт"
+    "disableSite": "Отключить сайт",
+    "sendHint": "{{key}} + Enter — отправить",
+    "noSitesTitle": "Нет включённых сайтов",
+    "layoutSideBySide": "Рядом",
+    "layoutGrid": "Сетка"
   },
   "history": {
     "title": "История",
@@ -65,7 +69,11 @@
     "searchTab": "Поиск",
     "exportTab": "Экспорт",
     "exportEmpty": "История экспорта пуста",
-    "filteredBy": "Фильтр"
+    "filteredBy": "Фильтр",
+    "typeAll": "Все сайты",
+    "typeSingle": "Один сайт",
+    "delete": "Удалить",
+    "noResults": "Совпадений не найдено"
   },
   "share": {
     "title": "Поделиться беседой",
@@ -128,5 +136,9 @@
     "confirm": "Подтвердить",
     "cancel": "Отмена",
     "close": "Закрыть"
+  },
+  "links": {
+    "star": "Звезда",
+    "reportIssue": "Сообщить о проблеме"
   }
 }

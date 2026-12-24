@@ -1,20 +1,15 @@
 import { useState, useCallback } from "react";
-import { matchesHost } from "@/src/lib/url-utils";
+import { ALL_SITES_NAME } from "@/src/lib/constants";
+import { requestConversation } from "@/src/lib/conversation-request";
 import { formatConversation, formatAllConversations } from "@/src/lib/html-to-markdown";
 import type { ConversationData } from "@/src/lib/content-extractor";
-import type { ContentExtractor, SiteConfig } from "@/src/types/site";
+import type { ContentExtractor, SiteConfig, SiteListItem } from "@/src/types/site";
 import type { ExportHistoryEntry } from "@/src/types/history";
 
 interface ShareState {
   isOpen: boolean;
   siteName: string;
   content: string;
-}
-
-interface SiteListItem {
-  name: string;
-  url: string;
-  enabled: boolean;
 }
 
 interface UseConversationShareOptions {
@@ -43,79 +38,10 @@ export function useConversationShare(
   });
   const [isExtracting, setIsExtracting] = useState(false);
 
-  const extractViaPostMessage = useCallback(
-    (siteName: string, contentExtractor: ContentExtractor): Promise<ConversationData | null> => {
-      return new Promise((resolve) => {
-        const iframes = document.querySelectorAll<HTMLIFrameElement>("iframe");
-        const site = siteList.find((s) => s.name === siteName);
-        if (!site) {
-          resolve(null);
-          return;
-        }
-
-        let resolved = false;
-        const timeoutId = setTimeout(() => {
-          if (!resolved) {
-            resolved = true;
-            window.removeEventListener("message", handler);
-            resolve(null);
-          }
-        }, 5000);
-
-        const handler = (event: MessageEvent) => {
-          if (
-            !event.data ||
-            typeof event.data !== "object" ||
-            event.data.type !== "EXTRACTED_CONTENT" ||
-            event.data.siteName !== siteName
-          )
-            return;
-          if (!resolved) {
-            resolved = true;
-            clearTimeout(timeoutId);
-            window.removeEventListener("message", handler);
-            resolve(event.data.success ? (event.data.data as ConversationData) : null);
-          }
-        };
-
-        window.addEventListener("message", handler);
-
-        try {
-          const siteHost = new URL(site.url).hostname;
-          if (!siteHost) {
-            if (!resolved) {
-              resolved = true;
-              clearTimeout(timeoutId);
-              window.removeEventListener("message", handler);
-              resolve(null);
-            }
-            return;
-          }
-          for (const iframe of iframes) {
-            try {
-              const iframeHost = new URL(iframe.src).hostname;
-              if (iframeHost && matchesHost(iframeHost, siteHost)) {
-                iframe.contentWindow?.postMessage(
-                  { type: "EXTRACT_CONTENT_VIA_POST", siteName, contentExtractor },
-                  "*",
-                );
-                return;
-              }
-            } catch {
-              /* invalid iframe URL */
-            }
-          }
-        } catch {
-          /* invalid site URL */
-        }
-
-        if (!resolved) {
-          resolved = true;
-          clearTimeout(timeoutId);
-          window.removeEventListener("message", handler);
-          resolve(null);
-        }
-      });
+  const extractFromSite = useCallback(
+    async (siteName: string, contentExtractor: ContentExtractor) => {
+      const site = siteList.find((s) => s.name === siteName);
+      return site ? requestConversation(site, contentExtractor) : null;
     },
     [siteList],
   );
@@ -133,16 +59,16 @@ export function useConversationShare(
           results.push({ siteName: site.name, data: { messages: [] } });
           continue;
         }
-        const data = await extractViaPostMessage(site.name, config.contentExtractor);
+        const data = await extractFromSite(site.name, config.contentExtractor);
         results.push({ siteName: site.name, data: data ?? { messages: [] } });
       }
 
       const markdown = formatAllConversations(results);
-      setShareState({ isOpen: true, siteName: "All Sites", content: markdown });
+      setShareState({ isOpen: true, siteName: ALL_SITES_NAME, content: markdown });
     } finally {
       setIsExtracting(false);
     }
-  }, [siteList, siteConfigs, extractViaPostMessage]);
+  }, [siteList, siteConfigs, extractFromSite]);
 
   const handleShare = useCallback(
     async (siteName: string) => {
@@ -156,7 +82,7 @@ export function useConversationShare(
           });
           return;
         }
-        const data = await extractViaPostMessage(siteName, config.contentExtractor);
+        const data = await extractFromSite(siteName, config.contentExtractor);
         let markdown = "No conversation content extracted yet.";
         if (data && data.messages && data.messages.length > 0) {
           markdown = formatConversation(data);
@@ -170,7 +96,7 @@ export function useConversationShare(
         });
       }
     },
-    [siteConfigs, extractViaPostMessage],
+    [siteConfigs, extractFromSite],
   );
 
   const handleExportSave = useCallback(
@@ -181,7 +107,7 @@ export function useConversationShare(
         siteName: exportSiteName,
         content,
         timestamp: Date.now(),
-        exportType: exportSiteName === "All Sites" ? "all" : "single",
+        exportType: exportSiteName === ALL_SITES_NAME ? "all" : "single",
       };
       void addExportEntry(entry);
     },

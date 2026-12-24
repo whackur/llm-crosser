@@ -1,5 +1,5 @@
 import type { SiteResult } from "../types/history";
-import { matchesHost } from "./url-utils";
+import { postToSiteFrame } from "./site-frame-finder";
 
 const POLL_DELAYS_MS = [5000, 12000];
 const COLLECT_TIMEOUT_MS = 2000;
@@ -7,29 +7,6 @@ const COLLECT_TIMEOUT_MS = 2000;
 interface CaptureOptions {
   sites: Array<{ name: string; url: string }>;
   onCaptured: (siteResults: SiteResult[]) => void;
-}
-
-function matchIframeToSite(iframe: HTMLIFrameElement, siteUrl: string): boolean {
-  try {
-    const iframeHost = new URL(iframe.src).hostname;
-    const siteHost = new URL(siteUrl).hostname;
-    if (!iframeHost || !siteHost) return false;
-    return matchesHost(iframeHost, siteHost);
-  } catch {
-    return false;
-  }
-}
-
-function requestUrlsFromIframes(sites: Array<{ name: string; url: string }>): void {
-  const iframes = document.querySelectorAll<HTMLIFrameElement>("iframe");
-  for (const iframe of iframes) {
-    for (const site of sites) {
-      if (matchIframeToSite(iframe, site.url)) {
-        iframe.contentWindow?.postMessage({ type: "GET_URL_VIA_POST", siteName: site.name }, "*");
-        break;
-      }
-    }
-  }
 }
 
 export function startConversationUrlCapture({ sites, onCaptured }: CaptureOptions): () => void {
@@ -47,7 +24,13 @@ export function startConversationUrlCapture({ sites, onCaptured }: CaptureOption
   window.addEventListener("message", handleMessage);
 
   for (const delay of POLL_DELAYS_MS) {
-    timers.push(setTimeout(() => requestUrlsFromIframes(sites), delay));
+    timers.push(
+      setTimeout(() => {
+        for (const site of sites) {
+          postToSiteFrame(site.url, { type: "GET_URL_VIA_POST", siteName: site.name });
+        }
+      }, delay),
+    );
 
     timers.push(
       setTimeout(() => {

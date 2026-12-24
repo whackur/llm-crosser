@@ -14,7 +14,8 @@ export async function handleSetValue(step: SearchStep, query: string): Promise<v
   const inputType = step.inputType || "textarea";
   const valueToSet = step.customSetValue || query;
 
-  if (inputType === "contenteditable") {
+  // Sites switch between rich editors and textareas, so the matched element decides.
+  if (inputType === "contenteditable" && element.isContentEditable) {
     setContentEditableValue(element as HTMLElement, valueToSet);
   } else if (inputType === "angular") {
     element.focus();

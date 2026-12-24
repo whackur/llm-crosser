@@ -1,122 +1,54 @@
-import { useState, useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { QueryInputBar } from "@/src/components/query/QueryInputBar";
 import { FileUploadButton } from "@/src/components/query/FileUploadButton";
+import { GridToolbar } from "@/src/components/grid/GridToolbar";
 import { IframeGrid } from "@/src/components/grid/IframeGrid";
 import { IframeWrapper } from "@/src/components/grid/IframeWrapper";
 import { SharePopup } from "@/src/components/share/SharePopup";
-import { NewChatIcon } from "@/src/components/ui/Icons";
+import { Spinner } from "@/src/components/ui/Spinner";
 import { useSettings } from "@/src/hooks/useSettings";
 import { useHistory } from "@/src/hooks/useHistory";
 import { useExportHistory } from "@/src/hooks/useExportHistory";
 import { useSiteConfig } from "@/src/hooks/useSiteConfig";
+import { useQueryDispatch } from "@/src/hooks/useQueryDispatch";
 import { useConversationShare } from "@/src/hooks/useConversationShare";
 import { useOmniboxAutoSend } from "@/src/hooks/useOmniboxAutoSend";
 import { useResetMechanism } from "@/src/hooks/useResetMechanism";
-import { startConversationUrlCapture } from "@/src/lib/conversation-url-capture";
-import { matchesHost } from "@/src/lib/url-utils";
-import type { GridLayout } from "@/src/types/settings";
-
-type Site = { name: string; url: string; enabled: boolean };
+import type { SiteListItem } from "@/src/types/site";
 
 export default function BatchSearchPage() {
-  const { settings, loading: settingsLoading, updateSettings } = useSettings();
+  const { settings, loading: settingsLoading, updateSettings, setSiteEnabled } = useSettings();
   const { history, loading: historyLoading, addEntry, updateEntry } = useHistory();
   const { addEntry: addExportEntry } = useExportHistory();
   const { siteConfigs, loading: configLoading } = useSiteConfig();
-  const [isQuerying, setIsQuerying] = useState(false);
-  const urlCaptureCleanupRef = useRef<(() => void) | null>(null);
-  const siteList = useMemo<Site[]>(
+  const siteList = useMemo<SiteListItem[]>(
     () =>
       siteConfigs.map((site) => ({
         name: site.name,
-        url: String(site.url),
+        url: site.url,
         enabled: settings?.enabledSites.includes(site.name) ?? false,
       })),
     [siteConfigs, settings?.enabledSites],
   );
+  const enabledSites = useMemo(() => siteList.filter((site) => site.enabled), [siteList]);
 
-  const postMessageToSiteIframe = useCallback(
-    (siteName: string, msg: Record<string, unknown>) => {
-      const site = siteList.find((s) => s.name === siteName);
-      if (!site) return false;
-      try {
-        const siteHost = new URL(site.url).hostname;
-        if (!siteHost) return false;
-        for (const iframe of document.querySelectorAll<HTMLIFrameElement>("iframe")) {
-          try {
-            const h = new URL(iframe.src).hostname;
-            if (h && matchesHost(h, siteHost)) {
-              iframe.contentWindow?.postMessage(msg, "*");
-              return true;
-            }
-          } catch {
-            /* skip */
-          }
-        }
-      } catch {
-        /* skip */
-      }
-      return false;
-    },
-    [siteList],
-  );
+  const { isQuerying, sendQuery, sendFiles, resetQuery } = useQueryDispatch({
+    siteList,
+    siteConfigs,
+    addEntry,
+    updateEntry,
+  });
+  const sendQueryRef = useRef(sendQuery);
+  sendQueryRef.current = sendQuery;
 
-  const handleSend = useCallback(
-    async (query: string) => {
-      const enabledSites = siteList.filter((s) => s.enabled);
-      if (enabledSites.length === 0) return;
-      setIsQuerying(true);
-      await Promise.all(
-        enabledSites.map(
-          (site, i) =>
-            new Promise<void>((resolve) => {
-              setTimeout(() => {
-                const config = siteConfigs.find((c) => c.name === site.name);
-                if (config?.searchHandler) {
-                  postMessageToSiteIframe(site.name, {
-                    type: "INJECT_QUERY_VIA_POST",
-                    siteName: site.name,
-                    query,
-                    searchHandler: config.searchHandler,
-                  });
-                }
-                resolve();
-              }, i * 200);
-            }),
-        ),
-      );
-      const entryId = crypto.randomUUID();
-      await addEntry({
-        id: entryId,
-        query,
-        timestamp: Date.now(),
-        siteResults: enabledSites.map((s) => ({ siteName: s.name })),
-      });
-      setIsQuerying(false);
-      urlCaptureCleanupRef.current?.();
-      urlCaptureCleanupRef.current = startConversationUrlCapture({
-        sites: enabledSites,
-        onCaptured: (siteResults) => {
-          if (siteResults.some((r) => r.conversationUrl))
-            void updateEntry(entryId, { siteResults });
-        },
-      });
-    },
-    [siteList, siteConfigs, addEntry, updateEntry, postMessageToSiteIframe],
-  );
-
-  const handleSendRef = useRef(handleSend);
-  handleSendRef.current = handleSend;
   const { resetKey, siteUrlOverrides, setSiteUrlOverrides } = useResetMechanism({
     onReset: () => {
-      setIsQuerying(false);
-      urlCaptureCleanupRef.current?.();
-      urlCaptureCleanupRef.current = null;
+      resetQuery();
       resetAutoSendState();
     },
   });
   const { urlQuery, resetAutoSendState } = useOmniboxAutoSend({
-    handleSendRef,
+    handleSendRef: sendQueryRef,
     settingsLoading,
     configLoading,
     settingsReady: !!settings,
@@ -132,112 +64,63 @@ export default function BatchSearchPage() {
     handleExportSave,
     closeSharePopup,
   } = useConversationShare({ siteList, siteConfigs, addExportEntry });
-  const handleLayoutChange = useCallback(
-    (l: GridLayout) => void updateSettings({ gridLayout: l }),
-    [updateSettings],
-  );
-  const handleColumnsChange = useCallback(
-    (c: 1 | 2 | 3 | 4) => void updateSettings({ gridColumns: c }),
-    [updateSettings],
-  );
-
-  const handleFileUpload = useCallback(
-    async (files: File[]) => {
-      if (files.length === 0) return;
-      const enabledSites = siteList.filter((s) => s.enabled);
-      if (enabledSites.length === 0) return;
-      const fileDataArray = await Promise.all(
-        files.map(async (file) => ({
-          arrayBuffer: await file.arrayBuffer(),
-          type: file.type,
-          fileName: file.name,
-        })),
-      );
-      for (let i = 0; i < enabledSites.length; i++) {
-        const site = enabledSites[i];
-        if (!site) continue;
-        const config = siteConfigs.find((c) => c.name === site.name);
-        postMessageToSiteIframe(site.name, {
-          type: "INJECT_FILE_VIA_POST",
-          siteName: site.name,
-          files: fileDataArray,
-          focusSelector: config?.fileUploadHandler?.steps?.[0]?.selector,
-        });
-        if (i < enabledSites.length - 1) await new Promise((r) => setTimeout(r, 500));
-      }
-    },
-    [siteList, siteConfigs, postMessageToSiteIframe],
-  );
 
   const handleDisableSite = useCallback(
-    (siteName: string) => {
-      if (!settings) return;
-      const currentEnabled = new Set(settings.enabledSites || []);
-      currentEnabled.delete(siteName);
-      void updateSettings({
-        enabledSites: Array.from(currentEnabled),
-      });
-    },
-    [settings, updateSettings],
+    (siteName: string) => void setSiteEnabled(siteName, false),
+    [setSiteEnabled],
   );
 
   const renderIframe = useCallback(
-    (site: { name: string; url: string }) => (
-      <IframeWrapper
-        key={`${site.name}-${resetKey}`}
-        siteName={site.name}
-        siteUrl={siteUrlOverrides[site.name] || site.url}
-        onDisable={handleDisableSite}
-        onShare={handleShare}
-      />
-    ),
+    (site: SiteListItem) => {
+      const url = siteUrlOverrides[site.name] || site.url;
+      return (
+        <IframeWrapper
+          key={`${resetKey}-${url}`}
+          siteName={site.name}
+          siteUrl={url}
+          onDisable={handleDisableSite}
+          onShare={handleShare}
+        />
+      );
+    },
     [handleShare, handleDisableSite, siteUrlOverrides, resetKey],
   );
-  if (settingsLoading || configLoading || !settings)
+
+  if (settingsLoading || configLoading || !settings) {
     return (
       <div className="flex items-center justify-center h-full">
-        <div className="animate-spin rounded-full h-8 w-8 border-2 border-primary border-t-transparent" />
+        <Spinner />
       </div>
     );
+  }
 
   return (
     <div className="flex flex-col h-full w-full">
+      <GridToolbar
+        layout={settings.gridLayout}
+        columns={settings.gridColumns}
+        onLayoutChange={(gridLayout) => void updateSettings({ gridLayout })}
+        onColumnsChange={(gridColumns) => void updateSettings({ gridColumns })}
+        onShareAll={handleShareAll}
+        isExtracting={isExtracting}
+        canExport={enabledSites.length > 0}
+      />
       <div className="flex-1 min-h-0">
         <IframeGrid
           layout={settings.gridLayout}
           columns={settings.gridColumns}
-          onLayoutChange={handleLayoutChange}
-          onColumnsChange={handleColumnsChange}
-          onShareAll={handleShareAll}
-          isExtracting={isExtracting}
-          sites={siteList}
+          sites={enabledSites}
           renderIframe={renderIframe}
-          headerSlot={
-            <>
-              <img src="/icons/icon-48.png" alt="" className="w-4 h-4" />
-              <a
-                href="#/?reset=true"
-                title="New Chat"
-                className="w-7 h-7 flex items-center justify-center rounded-md text-text-secondary hover:text-primary hover:bg-primary/10 transition-all"
-              >
-                <NewChatIcon className="w-3.5 h-3.5" />
-              </a>
-            </>
-          }
         />
       </div>
-      <div className="px-2 py-1.5 border-t border-border bg-surface/95 backdrop-blur-sm shrink-0">
-        <div className="flex items-start gap-1.5 max-w-5xl mx-auto w-full">
-          <div className="flex-1 min-w-0">
-            <QueryInputBar
-              onSend={handleSend}
-              initialQuery={urlQuery}
-              promptTemplates={settings.promptTemplates}
-              disabled={isQuerying}
-            />
-          </div>
-          <FileUploadButton onFilesSelected={handleFileUpload} disabled={isQuerying} />
-        </div>
+      <div className="px-3 pb-3 pt-1 shrink-0">
+        <QueryInputBar
+          onSend={sendQuery}
+          initialQuery={urlQuery}
+          promptTemplates={settings.promptTemplates}
+          disabled={isQuerying}
+          attachment={<FileUploadButton onFilesSelected={sendFiles} disabled={isQuerying} />}
+        />
       </div>
       <SharePopup
         isOpen={shareState.isOpen}
