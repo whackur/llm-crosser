@@ -1,15 +1,8 @@
 import { defineContentScript } from "wxt/utils/define-content-script";
+import { SITE_MATCH_PATTERNS } from "../src/lib/site-origins";
 
 export default defineContentScript({
-  matches: [
-    "https://chatgpt.com/*",
-    "https://gemini.google.com/*",
-    "https://grok.com/*",
-    "https://chat.qwen.ai/*",
-    "https://chat.z.ai/*",
-    "https://www.perplexity.ai/*",
-    "https://perplexity.ai/*",
-  ],
+  matches: SITE_MATCH_PATTERNS,
   allFrames: true,
   runAt: "document_start",
   world: "MAIN",

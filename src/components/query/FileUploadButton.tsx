@@ -1,5 +1,7 @@
 import React, { useState, useRef, useCallback } from "react";
 import { useTranslation } from "react-i18next";
+import { AttachIcon } from "@/src/components/ui/Icons";
+import { Spinner } from "@/src/components/ui/Spinner";
 
 interface FileUploadButtonProps {
   onFilesSelected: (files: File[]) => Promise<void>;
@@ -21,8 +23,9 @@ export const FileUploadButton: React.FC<FileUploadButtonProps> = ({
 
   const handleFileChange = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const fileList = e.target.files;
-      if (!fileList || fileList.length === 0) return;
+      // Copied first because clearing the input below also empties the live FileList.
+      const files = Array.from(e.target.files ?? []);
+      if (files.length === 0) return;
 
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
@@ -31,10 +34,7 @@ export const FileUploadButton: React.FC<FileUploadButtonProps> = ({
       setError(null);
 
       const validFiles: File[] = [];
-      for (let i = 0; i < fileList.length; i++) {
-        const file = fileList[i];
-        if (!file) continue;
-
+      for (const file of files) {
         if (file.size > MAX_FILE_SIZE) {
           setError(t("batch.fileTooLarge", { name: file.name }));
           continue;
@@ -64,49 +64,16 @@ export const FileUploadButton: React.FC<FileUploadButtonProps> = ({
   }, []);
 
   return (
-    <div className="flex items-center gap-1 pt-1">
+    <>
       <button
         type="button"
         onClick={handleClick}
         disabled={disabled || isUploading}
-        className="p-3 rounded-lg text-text-secondary hover:bg-surface-secondary hover:text-primary transition-all disabled:opacity-50 disabled:cursor-not-allowed border border-transparent hover:border-border active:scale-95"
+        className="p-2 rounded-lg text-text-secondary hover:bg-surface-secondary hover:text-primary cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        title={t("batch.attachFile")}
         aria-label={t("batch.attachFile")}
       >
-        {isUploading ? (
-          <svg
-            className="w-5 h-5 animate-spin"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              className="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              strokeWidth="4"
-            />
-            <path
-              className="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-            />
-          </svg>
-        ) : (
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-5 h-5"
-          >
-            <path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48" />
-          </svg>
-        )}
+        {isUploading ? <Spinner className="w-5 h-5" /> : <AttachIcon className="w-5 h-5" />}
       </button>
 
       <input
@@ -120,8 +87,10 @@ export const FileUploadButton: React.FC<FileUploadButtonProps> = ({
       />
 
       {error && (
-        <span className="text-xs text-error animate-in fade-in slide-in-from-left-2">{error}</span>
+        <span role="alert" className="text-xs text-error truncate animate-in fade-in">
+          {error}
+        </span>
       )}
-    </div>
+    </>
   );
 };

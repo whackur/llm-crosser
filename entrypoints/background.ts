@@ -1,7 +1,6 @@
 import { defineBackground } from "wxt/utils/define-background";
 import type { Browser } from "wxt/browser";
 import type { ExtensionMessage } from "@/src/types/messaging";
-import type { UserSettings } from "@/src/types/settings";
 import { routeToSiteFrame } from "../src/lib/site-frame-message-router";
 import {
   forwardToExtensionPage,
@@ -10,6 +9,8 @@ import {
 } from "@/src/lib/background-frame-router";
 import { getFloatState, setFloatState, clearFloatState } from "@/src/lib/float-state";
 import { SETTINGS_KEY, DEFAULT_SETTINGS } from "@/src/lib/constants";
+import type { UserSettings } from "@/src/types/settings";
+import { getSettings, updateSettings } from "@/src/lib/storage";
 
 async function openOrFocusBatchSearch(hash?: string): Promise<void> {
   const floatState = await getFloatState();
@@ -45,18 +46,6 @@ async function openOrFocusBatchSearch(hash?: string): Promise<void> {
       originalWindowId: -1,
     });
   }
-}
-
-async function getSettings(): Promise<UserSettings> {
-  const result = await browser.storage.local.get(SETTINGS_KEY);
-  return (result[SETTINGS_KEY] as UserSettings | undefined) ?? { ...DEFAULT_SETTINGS };
-}
-
-async function updateSettings(partial: Record<string, unknown>): Promise<UserSettings> {
-  const current = await getSettings();
-  const merged: UserSettings = { ...current, ...partial } as UserSettings;
-  await browser.storage.local.set({ [SETTINGS_KEY]: merged });
-  return merged;
 }
 
 export default defineBackground(() => {
@@ -122,7 +111,7 @@ export default defineBackground(() => {
           return getSettings();
 
         case "UPDATE_SETTINGS":
-          return updateSettings(message.settings);
+          return updateSettings(message.settings as Partial<UserSettings>);
 
         case "INJECT_QUERY":
         case "INJECT_FILE":

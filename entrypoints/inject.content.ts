@@ -1,4 +1,5 @@
 import { defineContentScript } from "wxt/utils/define-content-script";
+import { SITE_MATCH_PATTERNS } from "../src/lib/site-origins";
 import { browser } from "wxt/browser";
 import {
   handleInjectQuery,
@@ -13,15 +14,7 @@ import type { ExtensionMessage } from "../src/types";
 import { tryQuillInjection } from "../src/lib/quill-injection";
 
 export default defineContentScript({
-  matches: [
-    "https://chatgpt.com/*",
-    "https://gemini.google.com/*",
-    "https://grok.com/*",
-    "https://chat.qwen.ai/*",
-    "https://chat.z.ai/*",
-    "https://www.perplexity.ai/*",
-    "https://perplexity.ai/*",
-  ],
+  matches: SITE_MATCH_PATTERNS,
   allFrames: true,
   runAt: "document_start",
   main() {

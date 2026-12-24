@@ -1,3 +1,6 @@
+import { ChevronDownIcon } from "@/src/components/ui/Icons";
+import type { LanguageCode } from "@/src/types/settings";
+
 const LANGUAGES = [
   { code: "en", name: "English", nativeName: "English" },
   { code: "ko", name: "Korean", nativeName: "한국어" },
@@ -6,11 +9,11 @@ const LANGUAGES = [
   { code: "pt", name: "Portuguese", nativeName: "Português" },
   { code: "ru", name: "Russian", nativeName: "Русский" },
   { code: "fr", name: "French", nativeName: "Français" },
-] as const;
+] as const satisfies ReadonlyArray<{ code: LanguageCode; name: string; nativeName: string }>;
 
 interface LanguageSelectorProps {
-  currentLanguage: string;
-  onLanguageChange: (language: string) => void;
+  currentLanguage: LanguageCode;
+  onLanguageChange: (language: LanguageCode) => void;
 }
 
 export default function LanguageSelector({
@@ -18,11 +21,11 @@ export default function LanguageSelector({
   onLanguageChange,
 }: LanguageSelectorProps) {
   return (
-    <div className="relative group">
+    <div className="relative group max-w-xs">
       <select
         value={currentLanguage}
-        onChange={(e) => onLanguageChange(e.target.value)}
-        className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all appearance-none cursor-pointer hover:border-primary/30 pr-10"
+        onChange={(e) => onLanguageChange(e.target.value as LanguageCode)}
+        className="w-full px-4 py-2.5 rounded-lg border border-border bg-surface text-text text-sm transition-colors appearance-none cursor-pointer hover:border-primary/50 pr-10"
       >
         {LANGUAGES.map((lang) => (
           <option key={lang.code} value={lang.code}>
@@ -31,19 +34,7 @@ export default function LanguageSelector({
         ))}
       </select>
       <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-text-secondary group-hover:text-primary transition-colors">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <ChevronDownIcon className="w-4 h-4" />
       </div>
     </div>
   );

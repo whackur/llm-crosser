@@ -1,11 +1,18 @@
 import React, { useState, useEffect, useRef, useCallback, KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { ArrowUpIcon } from "@/src/components/ui/Icons";
+import { TemplateChip } from "@/src/components/ui/TemplateChip";
+import { applyTemplate } from "@/src/lib/query-template";
+
+const MODIFIER_KEY = /Mac|iPod|iPhone|iPad/.test(navigator.platform) ? "Cmd" : "Ctrl";
+const MAX_INPUT_HEIGHT_PX = 160;
 
 interface QueryInputBarProps {
   onSend: (query: string) => void;
   initialQuery?: string;
   promptTemplates?: Array<{ id: string; name: string; template: string }>;
   disabled?: boolean;
+  attachment?: React.ReactNode;
 }
 
 export const QueryInputBar: React.FC<QueryInputBarProps> = ({
@@ -13,11 +20,11 @@ export const QueryInputBar: React.FC<QueryInputBarProps> = ({
   initialQuery = "",
   promptTemplates = [],
   disabled = false,
+  attachment,
 }) => {
   const { t } = useTranslation();
   const [query, setQuery] = useState(initialQuery);
   const [activeTemplateId, setActiveTemplateId] = useState<string | null>(null);
-  const [modifierKey, setModifierKey] = useState("Ctrl");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -33,17 +40,11 @@ export const QueryInputBar: React.FC<QueryInputBarProps> = ({
     }
   }, [disabled]);
 
-  useEffect(() => {
-    if (typeof navigator !== "undefined" && /Mac|iPod|iPhone|iPad/.test(navigator.platform)) {
-      setModifierKey("Cmd");
-    }
-  }, []);
-
   const adjustHeight = () => {
     const textarea = textareaRef.current;
     if (textarea) {
       textarea.style.height = "auto";
-      textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
+      textarea.style.height = `${Math.min(textarea.scrollHeight, MAX_INPUT_HEIGHT_PX)}px`;
     }
   };
 
@@ -59,7 +60,7 @@ export const QueryInputBar: React.FC<QueryInputBarProps> = ({
 
     let finalQuery = query;
     if (activeTemplate) {
-      finalQuery = activeTemplate.template.replace("{query}", query);
+      finalQuery = applyTemplate(activeTemplate.template, query);
     }
 
     onSend(finalQuery);
@@ -85,51 +86,22 @@ export const QueryInputBar: React.FC<QueryInputBarProps> = ({
   const isSendDisabled = disabled || !query.trim();
 
   return (
-    <div className="w-full flex flex-col gap-3">
+    <div className="max-w-4xl mx-auto w-full">
       {promptTemplates.length > 0 && (
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide mask-linear-fade">
-          {promptTemplates.map((tp) => {
-            const isActive = activeTemplateId === tp.id;
-            return (
-              <button
-                key={tp.id}
-                onClick={() => handleTemplateClick(tp.id)}
-                className={`whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all active:scale-95 ${
-                  isActive
-                    ? "bg-primary text-white border border-primary shadow-sm shadow-primary/20"
-                    : "bg-surface-secondary border border-border text-text-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/30"
-                }`}
-                type="button"
-                title={tp.template}
-              >
-                {tp.name}
-              </button>
-            );
-          })}
+        <div className="flex gap-1.5 overflow-x-auto pb-2 pt-1 scrollbar-hide">
+          {promptTemplates.map((tp) => (
+            <TemplateChip
+              key={tp.id}
+              name={tp.name}
+              title={tp.template}
+              isActive={activeTemplateId === tp.id}
+              onClick={() => handleTemplateClick(tp.id)}
+            />
+          ))}
         </div>
       )}
 
-      <div className="relative w-full group">
-        {activeTemplate && (
-          <div className="absolute left-3 top-2 z-10 flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 text-primary text-xs font-medium pointer-events-none">
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="10"
-              height="10"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="4 7 4 4 20 4 20 7" />
-              <line x1="9" y1="20" x2="15" y2="20" />
-              <line x1="12" y1="4" x2="12" y2="20" />
-            </svg>
-            {activeTemplate.name}
-          </div>
-        )}
+      <div className="rounded-2xl border border-border bg-surface shadow-lg shadow-black/10 transition-colors focus-within:border-primary/60">
         <textarea
           ref={textareaRef}
           value={query}
@@ -140,33 +112,29 @@ export const QueryInputBar: React.FC<QueryInputBarProps> = ({
               ? t("batch.templateActivePlaceholder", { name: activeTemplate.name })
               : t("batch.inputPlaceholder")
           }
+          aria-label={t("batch.inputPlaceholder")}
           disabled={disabled}
           rows={1}
-          className={`w-full resize-none rounded-xl border border-border bg-surface-secondary/50 px-4 pr-12 text-base text-text placeholder-text-secondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all shadow-sm disabled:bg-surface-secondary disabled:text-text-secondary min-h-[52px] max-h-[200px] backdrop-blur-sm ${activeTemplate ? "pt-9 pb-3.5" : "py-3.5"}`}
+          className="block w-full resize-none bg-transparent px-4 pt-3 pb-1 text-base text-text placeholder:text-text-secondary outline-none disabled:text-text-secondary"
         />
 
-        <button
-          onClick={handleSend}
-          disabled={isSendDisabled}
-          className="absolute right-2 bottom-2 p-2 rounded-lg bg-primary text-white hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md shadow-primary/20 active:scale-95"
-          type="button"
-          aria-label="Send query"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="w-5 h-5"
+        <div className="flex items-center gap-2 px-2 pb-2">
+          {attachment}
+          <div className="flex-1" />
+          <span className="text-xs text-text-secondary">
+            {disabled ? t("batch.sending") : t("batch.sendHint", { key: MODIFIER_KEY })}
+          </span>
+          <button
+            type="button"
+            onClick={handleSend}
+            disabled={isSendDisabled}
+            className="p-2 rounded-lg bg-primary text-on-primary hover:bg-primary-hover cursor-pointer transition-colors disabled:bg-surface-secondary disabled:text-text-secondary disabled:cursor-not-allowed"
+            title={t("batch.send")}
+            aria-label={t("batch.send")}
           >
-            <path d="M3.478 2.405a.75.75 0 00-.926.94l2.432 7.905H13.5a.75.75 0 010 1.5H4.984l-2.432 7.905a.75.75 0 00.926.94 60.519 60.519 0 0018.445-8.986.75.75 0 000-1.218A60.517 60.517 0 003.478 2.405z" />
-          </svg>
-        </button>
-      </div>
-
-      <div className="flex justify-end px-1">
-        <span className="text-xs text-text-secondary font-medium opacity-70">
-          {modifierKey} + Enter to send
-        </span>
+            <ArrowUpIcon className="w-5 h-5" />
+          </button>
+        </div>
       </div>
     </div>
   );

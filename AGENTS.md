@@ -59,12 +59,12 @@ llm-crosser/
 │   ├── background.ts         # Service worker: message router, tab manager, omnibox, settings
 │   ├── batch-search/         # React SPA: main dashboard (HashRouter)
 │   │   ├── index.html
-│   │   └── main.tsx          # App root: React + i18n + router
+│   │   └── main.tsx          # Mounts AppLayout via src/mount-extension-app.tsx
 │   ├── frame-guard.content.ts # MAIN world script: neutralizes frame-busting (document_start)
 │   ├── inject.content.ts     # Content script: postMessage-based query automation
 │   └── sidepanel/            # React SPA: Chrome side panel (quick query, float window control)
 │       ├── index.html
-│       └── main.tsx          # Side panel root: React + i18n + HashRouter
+│       └── main.tsx          # Mounts SidepanelLayout via src/mount-extension-app.tsx
 ├── src/                      # Application source (see src/AGENTS.md)
 │   ├── components/           # UI components grouped by feature
 │   ├── hooks/                # React hooks (settings, history, site config, theme, float mode, export history, GitHub stars, conversation share, omnibox auto-send, reset mechanism)
@@ -84,27 +84,27 @@ llm-crosser/
 
 ## WHERE TO LOOK
 
-| Task                       | Location                                                                                                                | Notes                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| Add new LLM site           | `public/site-handlers.json` + `wxt.config.ts` (host_permissions, frame-src) + `public/rules.json`                       | All three + `frame-guard.content.ts` + `inject.content.ts` matches              |
-| Change grid layout         | `src/components/grid/IframeGrid.tsx`                                                                                    | Supports `side-by-side` and `grid` modes                                        |
-| Modify query injection     | `src/lib/automation-engine.ts` + `src/lib/step-actions.ts` + `src/lib/input-actions.ts` + `src/lib/keyboard-actions.ts` | Engine orchestrates; step-actions delegates to input-actions + keyboard-actions |
-| Change settings schema     | `src/types/settings.ts` + `src/lib/constants.ts` + `src/lib/storage.ts`                                                 | Update type, then defaults in `constants.ts`, then storage CRUD                 |
-| Add UI component           | `src/components/{feature}/`                                                                                             | One component per file, Tailwind v4 classes                                     |
-| Add new page/route         | `entrypoints/batch-search/main.tsx` + `src/pages/`                                                                      | HashRouter, add route + page component                                          |
-| Modify permissions         | `wxt.config.ts` → `manifest.permissions`                                                                                | Rebuild required                                                                |
-| Fix iframe framing         | `entrypoints/frame-guard.content.ts` + `public/rules.json`                                                              | Network-level + JS-level bypass                                                 |
-| Change theme/add theme     | `src/styles/globals.css` → `@theme` block + `[data-theme]` selectors                                                    | CSS custom properties consumed by Tailwind; `useTheme` hook applies             |
-| Messaging between contexts | `src/lib/site-frame-message-router.ts` + `entrypoints/background.ts`                                                    | Background broadcasts to batch-search tab frames                                |
-| Extract LLM responses      | `src/lib/content-extractor.ts` + `src/lib/html-node-converter.ts` + `src/lib/html-to-markdown.ts`                       | Extraction pipeline: DOM → HTML → Markdown                                      |
-| Float window mode          | `src/lib/float-state.ts` + `src/hooks/useFloatMode.ts` + `entrypoints/background.ts`                                    | Detach batch-search into popup window; state in chrome.storage                  |
-| Side panel UI              | `entrypoints/sidepanel/` + `src/components/sidepanel/`                                                                  | Quick query + float window control; bottom tab nav                              |
-| Export history             | `src/hooks/useExportHistory.ts` + `src/lib/export-history-storage.ts`                                                   | CRUD for shared export entries; storage key `llm-crosser-export-history`        |
-| Reset / New Chat           | `src/components/layout/Sidebar.tsx` (Link) + `src/pages/BatchSearchPage.tsx` (resetKey)                                 | `/?reset=true` URL param → clears overrides + increments resetKey               |
-| Omnibox behavior           | `entrypoints/background.ts` (onInputEntered) + `src/pages/BatchSearchPage.tsx` (auto-send)                              | `llmc` keyword, auto-sends query via `useSearchParams` + 3s delay               |
-| Capture conversation URLs  | `src/lib/conversation-url-capture.ts`                                                                                   | Polls iframes via postMessage at 5s + 12s; returns cleanup fn                   |
-| Normalize LLM site URLs    | `src/lib/url-utils.ts`                                                                                                  | Single source for `normalizeHostname()` — used across 4+ modules                |
-| Viral comparison examples  | `src/lib/viral-comparison-examples.ts` + `src/components/sidepanel/ViralExampleCard.tsx`                                | 100 queries, 8 categories; sidepanel card triggers `DETACH_BATCH_SEARCH`        |
+| Task                       | Location                                                                                                                | Notes                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Add new LLM site           | `src/lib/site-origins.ts` + `public/site-handlers.json` + `public/rules.json`                                           | Manifest permissions, CSP and content script matches derive from `site-origins.ts`; add a logo to `public/icons/sites/` and `ui/SiteBadge.tsx` |
+| Change grid layout         | `src/components/grid/IframeGrid.tsx`                                                                                    | Supports `side-by-side` and `grid` modes                                                                                                       |
+| Modify query injection     | `src/lib/automation-engine.ts` + `src/lib/step-actions.ts` + `src/lib/input-actions.ts` + `src/lib/keyboard-actions.ts` | Engine orchestrates; step-actions delegates to input-actions + keyboard-actions                                                                |
+| Change settings schema     | `src/types/settings.ts` + `src/lib/constants.ts` + `src/lib/storage.ts`                                                 | Update type, then defaults, then storage                                                                                                       |
+| Add UI component           | `src/components/{feature}/`                                                                                             | One component per file, Tailwind v4 classes                                                                                                    |
+| Add new page/route         | `src/mount-extension-app.tsx` + `src/pages/`                                                                            | Both extension pages share these routes                                                                                                        |
+| Modify permissions         | `wxt.config.ts` → `manifest.permissions`                                                                                | Rebuild required                                                                                                                               |
+| Fix iframe framing         | `entrypoints/frame-guard.content.ts` + `public/rules.json`                                                              | Network-level + JS-level bypass                                                                                                                |
+| Change theme/add theme     | `src/styles/globals.css` → `@theme` block + `[data-theme]` selectors                                                    | CSS custom properties consumed by Tailwind; `useTheme` hook applies                                                                            |
+| Messaging between contexts | `src/lib/site-frame-message-router.ts` + `entrypoints/background.ts`                                                    | Background broadcasts to batch-search tab frames                                                                                               |
+| Extract LLM responses      | `src/lib/content-extractor.ts` + `src/lib/html-node-converter.ts` + `src/lib/html-to-markdown.ts`                       | Extraction pipeline: DOM → HTML → Markdown                                                                                                     |
+| Float window mode          | `src/lib/float-state.ts` + `src/hooks/useFloatMode.ts` + `entrypoints/background.ts`                                    | Detach batch-search into popup window; state in chrome.storage                                                                                 |
+| Side panel UI              | `entrypoints/sidepanel/` + `src/components/sidepanel/`                                                                  | Quick query + float window control; bottom tab nav                                                                                             |
+| History / export history   | `src/lib/entry-store.ts` + `src/lib/history-stores.ts` + `src/hooks/useStoredEntries.ts`                                | One generic newest-first store; `useHistory` and `useExportHistory` are thin wrappers                                                          |
+| Reset / New Chat           | `src/components/grid/GridToolbar.tsx` (link) + `src/hooks/useResetMechanism.ts`                                         | `/?reset=true` → clears overrides + increments resetKey                                                                                        |
+| Omnibox behavior           | `entrypoints/background.ts` (onInputEntered) + `src/pages/BatchSearchPage.tsx` (auto-send)                              | `llmc` keyword, auto-sends query via `useSearchParams` + 3s delay                                                                              |
+| Capture conversation URLs  | `src/lib/conversation-url-capture.ts`                                                                                   | Polls iframes via postMessage at 5s + 12s; returns cleanup fn                                                                                  |
+| Normalize LLM site URLs    | `src/lib/url-utils.ts`                                                                                                  | Single source for `normalizeHostname()` — used across 4+ modules                                                                               |
+| Viral comparison examples  | `src/lib/viral-examples/` + `src/components/sidepanel/ViralExampleCard.tsx`                                             | 100 queries, 8 categories; sidepanel card triggers `DETACH_BATCH_SEARCH`                                                                       |
 
 ## EXTENSION ARCHITECTURE
 
@@ -131,26 +131,22 @@ pnpm build:safari     # Safari build
 pnpm zip              # Package for Chrome Web Store
 ````
 
-**No test runner, linter, or formatter CLI configured.** Code style enforced by convention (see CODE STYLE above).
+`pnpm lint`, `pnpm format:check` and `pnpm exec tsc --noEmit` must pass. Run `pnpm build` once before `tsc`, because it generates `.wxt/` types. No test runner is configured.
 
 ## NOTES
 
 - **`DEFAULT_SETTINGS` unified**: Single source of truth in `src/lib/constants.ts`. Both `storage.ts` and `background.ts` import from there. No dual-sync needed.
 - **Site selectors are fragile**: `public/site-handlers.json` contains hardcoded DOM selectors for each LLM site. These break when target sites update their UI. Test after any site update.
-- **Adding a new LLM site requires 4+ files**: `site-handlers.json` (selectors + steps), `wxt.config.ts` (host_permissions + frame-src CSP), `rules.json` (header stripping), `frame-guard.content.ts` (matches array), `inject.content.ts` (matches array).
-- **`IframeGrid.tsx` at 258 LOC**: **OVER the 200 LOC limit.** Split layout logic before adding new grid modes.
-- **`SharePopup.tsx` at 248 LOC**: **OVER the 200 LOC limit.** Split export format logic before adding new export types. Has explicit "Save to History" button (Copy/Download no longer auto-save).
-- **`Icons.tsx` at 207 LOC**: Exempt from 200 LOC rule (static SVG definitions only).
-- **`PromptTemplateEditor.tsx` at 202 LOC**: **AT the 200 LOC limit.** Do not add more logic without extracting.
+- **Site origins have one definition**: `src/lib/site-origins.ts` feeds `wxt.config.ts` (host_permissions, frame-src, web_accessible_resources) and both content scripts. `rules.json` is static JSON and must be edited separately.
+- **`Icons.tsx`**: Exempt from 200 LOC rule (static SVG definitions only).
 - **Chrome-only APIs**: The React app uses `chrome.storage.local` and `browser.runtime` — it cannot be tested outside a Chrome extension context.
-- **No test runner or CI configured**: Code quality enforced by convention + `.sisyphus/rules/`.
 - **Playwright MCP test artifacts**: All Playwright test outputs MUST be saved to `.playwright-mcp/`. This directory is gitignored.
 - **Omnibox auto-send**: `BatchSearchPage` reads `?q=` from hash via `useSearchParams`, auto-triggers `handleSend` after 3s delay (for iframes to load). Clears param after send to prevent re-trigger on navigation.
 - **History session restore**: Clicking a search history entry navigates to `/?historyId=<id>`. `useOmniboxAutoSend` waits for history data to load (race condition safe), extracts per-site `conversationUrl`s from the entry, sets `siteUrlOverrides` to reload iframes with those URLs, and restores the original query text in the input bar.
-- **Reset mechanism**: Sidebar "New Chat" link navigates to `/?reset=true`. `BatchSearchPage` detects this URL param, clears `siteUrlOverrides`, increments `resetKey` state (number counter), and cleans up URL. The `resetKey` is included in each `IframeWrapper`'s React key, forcing complete iframe remount.
-- **Language persistence**: `AppLayout.tsx` syncs `i18n.changeLanguage()` with stored `settings.language` on mount via `useEffect`. Without this, page refresh reverts to fallback language (`en`).
-- **GitHub link**: Static link to repo in Sidebar footer, alongside existing "Report Issue" link. No API integration.
-- **Viral comparison examples**: 100 curated LLM comparison queries across 8 categories (Brain Teaser, AI Identity, Creative Writing, Coding Challenge, Practical Advice, Knowledge Test, Hot Take, Fun & Personality). Displayed randomly one-at-a-time in sidepanel via `ViralExampleCard`. Clicking "Try this" triggers `DETACH_BATCH_SEARCH` — reuses existing omnibox pipeline. Static data only, no API. `viral-comparison-examples.ts` is exempt from 200 LOC rule (static data, like `Icons.tsx`).
+- **Reset mechanism**: The toolbar "New Chat" link navigates to `/?reset=true`. `BatchSearchPage` detects this URL param, clears `siteUrlOverrides`, increments `resetKey` state (number counter), and cleans up URL. The `resetKey` is included in each `IframeWrapper`'s React key, forcing complete iframe remount.
+- **Theme and language**: both layouts call `useAppPreferences`, which applies the stored theme and language on mount.
+- **Text on primary**: use `text-on-primary` on `bg-primary`; each theme defines a readable value.
+- **Viral comparison examples**: 100 curated LLM comparison queries across 8 categories (Brain Teaser, AI Identity, Creative Writing, Coding Challenge, Practical Advice, Knowledge Test, Hot Take, Fun & Personality). Displayed randomly one-at-a-time in sidepanel via `ViralExampleCard`. Clicking "Try this" triggers `DETACH_BATCH_SEARCH` — reuses existing omnibox pipeline. Static data only, no API. `viral-examples/` is exempt from 200 LOC rule (static data, like `Icons.tsx`).
   **DNR `requestDomains` must use apex domains**: Use `perplexity.ai` (not `www.perplexity.ai`) in `rules.json` `requestDomains`. Chrome DNR automatically matches all subdomains of listed domains, so apex domains provide the broadest coverage. Same applies to any future LLM site additions.
   **Both apex and www domains configured for Perplexity**: `host_permissions`, `frame-src`, content script `matches`, and `web_accessible_resources` all include both `https://www.perplexity.ai/*` and `https://perplexity.ai/*` to handle potential redirects or domain variations.
   **CSP-Report-Only also stripped**: `rules.json` removes both `content-security-policy` and `content-security-policy-report-only` response headers. Some sites (e.g., Perplexity behind Cloudflare) may send either or both.

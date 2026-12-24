@@ -1,7 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @theme {
   --color-primary: #4f8aff;
+  --color-on-primary: #07122b;
   --color-primary-hover: #3b76f6;
   --color-secondary: #8f90a6;
   --color-surface: #13131f;
@@ -13,25 +15,29 @@
   --color-error: #ff5c5c;
   --color-success: #22c55e;
   --color-warning: #f59e0b;
+}
 
-  --spacing-sidebar: 16rem;
-  --spacing-sidebar-collapsed: 4rem;
-  --spacing-grid-gap: 0.5rem;
-
-  --radius-sm: 0.25rem;
-  --radius-md: 0.375rem;
-  --radius-lg: 0.5rem;
-
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.25rem;
+/* Theme: Midnight (default); restated so its preview renders inside other themes */
+[data-theme="midnight"] {
+  --color-primary: #4f8aff;
+  --color-on-primary: #07122b;
+  --color-primary-hover: #3b76f6;
+  --color-secondary: #8f90a6;
+  --color-surface: #13131f;
+  --color-surface-secondary: #1c1c2e;
+  --color-background: #0a0a0f;
+  --color-border: #2e2e4a;
+  --color-text: #e2e2e8;
+  --color-text-secondary: #8f90a6;
+  --color-error: #ff5c5c;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
 }
 
 /* Theme: Dawn (light) */
 [data-theme="dawn"] {
   --color-primary: #4f6df5;
+  --color-on-primary: #ffffff;
   --color-primary-hover: #3d5be0;
   --color-secondary: #6b7280;
   --color-surface: #ffffff;
@@ -48,6 +54,7 @@
 /* Theme: Ocean (dark navy + cyan) */
 [data-theme="ocean"] {
   --color-primary: #22d3ee;
+  --color-on-primary: #04212a;
   --color-primary-hover: #06b6d4;
   --color-secondary: #7c8ba1;
   --color-surface: #0f172a;
@@ -64,6 +71,7 @@
 /* Theme: Forest (dark green) */
 [data-theme="forest"] {
   --color-primary: #4ade80;
+  --color-on-primary: #052e12;
   --color-primary-hover: #22c55e;
   --color-secondary: #84937e;
   --color-surface: #0f1a10;
@@ -80,6 +88,7 @@
 /* Theme: Rose (light pink) */
 [data-theme="rose"] {
   --color-primary: #e11d48;
+  --color-on-primary: #ffffff;
   --color-primary-hover: #be123c;
   --color-secondary: #6b7280;
   --color-surface: #ffffff;
@@ -96,6 +105,7 @@
 /* Theme: Mint (light teal) */
 [data-theme="mint"] {
   --color-primary: #0d9488;
+  --color-on-primary: #ffffff;
   --color-primary-hover: #0f766e;
   --color-secondary: #6b7280;
   --color-surface: #ffffff;
@@ -110,17 +120,36 @@
 }
 
 @layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  :root:is([data-theme="dawn"], [data-theme="rose"], [data-theme="mint"]) {
+    color-scheme: light;
+  }
+
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Inter Variable", Inter, system-ui, "Segoe UI", "Noto Sans", sans-serif;
     color: var(--color-text);
     background-color: var(--color-background);
+    -webkit-font-smoothing: antialiased;
     transition:
       background-color 0.3s ease,
       color 0.3s ease;
   }
 
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-primary) 30%, transparent);
+  }
+
   ::-webkit-scrollbar {
-    width: 6px;
+    width: 8px;
+    height: 8px;
   }
 
   ::-webkit-scrollbar-track {
@@ -129,6 +158,30 @@
 
   ::-webkit-scrollbar-thumb {
     background: var(--color-border);
-    border-radius: 3px;
+    border-radius: 4px;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Header edge in the logo's red and blue offset colors. */
+@utility brand-hairline {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 1px;
+    background: linear-gradient(90deg, #ff5c5c, #4f8aff 45%, var(--color-border) 85%);
+  }
+}
+
+@utility scrollbar-hide {
+  scrollbar-width: none;
 }

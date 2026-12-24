@@ -1,6 +1,7 @@
 import { defineConfig } from "wxt";
 import tailwindcss from "@tailwindcss/vite";
 import { version } from "./package.json";
+import { SITE_MATCH_PATTERNS, SITE_ORIGINS } from "./src/lib/site-origins";
 
 export default defineConfig({
   vite: (_env) => ({
@@ -27,18 +28,9 @@ export default defineConfig({
     side_panel: {
       default_path: "sidepanel.html",
     },
-    host_permissions: [
-      "https://chatgpt.com/*",
-      "https://gemini.google.com/*",
-      "https://grok.com/*",
-      "https://chat.qwen.ai/*",
-      "https://chat.z.ai/*",
-      "https://www.perplexity.ai/*",
-      "https://perplexity.ai/*",
-    ],
+    host_permissions: SITE_MATCH_PATTERNS,
     content_security_policy: {
-      extension_pages:
-        "script-src 'self'; object-src 'self'; frame-src https://chatgpt.com https://gemini.google.com https://grok.com https://chat.qwen.ai https://chat.z.ai https://www.perplexity.ai https://perplexity.ai;",
+      extension_pages: `script-src 'self'; object-src 'self'; frame-src ${SITE_ORIGINS.join(" ")};`,
     },
     declarative_net_request: {
       rule_resources: [{ id: "ruleset_1", enabled: true, path: "rules.json" }],
@@ -47,15 +39,7 @@ export default defineConfig({
     web_accessible_resources: [
       {
         resources: ["icons/*", "site-handlers.json"],
-        matches: [
-          "https://chatgpt.com/*",
-          "https://gemini.google.com/*",
-          "https://grok.com/*",
-          "https://chat.qwen.ai/*",
-          "https://chat.z.ai/*",
-          "https://www.perplexity.ai/*",
-          "https://perplexity.ai/*",
-        ],
+        matches: SITE_MATCH_PATTERNS,
       },
     ],
   },

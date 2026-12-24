@@ -52,7 +52,11 @@
     "querying": "질의 중...",
     "attachFile": "파일 첨부",
     "fileTooLarge": "{{name}} 파일이 너무 큽니다 (최대 10MB)",
-    "disableSite": "사이트 비활성화"
+    "disableSite": "사이트 비활성화",
+    "sendHint": "{{key}} + Enter로 전송",
+    "noSitesTitle": "활성화된 사이트 없음",
+    "layoutSideBySide": "나란히 보기",
+    "layoutGrid": "격자 보기"
   },
   "history": {
     "title": "히스토리",
@@ -66,7 +70,10 @@
     "searchTab": "검색",
     "exportTab": "내보내기",
     "exportEmpty": "내보내기 기록이 없습니다",
-    "filteredBy": "필터"
+    "filteredBy": "필터",
+    "typeAll": "전체",
+    "typeSingle": "개별",
+    "delete": "삭제"
   },
   "share": {
     "title": "대화 공유",
@@ -129,5 +136,9 @@
     "confirm": "확인",
     "cancel": "취소",
     "close": "닫기"
+  },
+  "links": {
+    "star": "스타",
+    "reportIssue": "문제 신고"
   }
 }

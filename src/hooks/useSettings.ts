@@ -7,6 +7,7 @@ interface UseSettingsReturn {
   settings: UserSettings | null;
   loading: boolean;
   updateSettings: (partial: Partial<UserSettings>) => Promise<void>;
+  setSiteEnabled: (siteName: string, enabled: boolean) => Promise<void>;
 }
 
 export function useSettings(): UseSettingsReturn {
@@ -57,9 +58,22 @@ export function useSettings(): UseSettingsReturn {
     }
   }, []);
 
+  const enabledSites = settings?.enabledSites;
+  const setSiteEnabled = useCallback(
+    async (siteName: string, enabled: boolean) => {
+      if (!enabledSites) return;
+      const next = new Set(enabledSites);
+      if (enabled) next.add(siteName);
+      else next.delete(siteName);
+      await handleUpdateSettings({ enabledSites: Array.from(next) });
+    },
+    [enabledSites, handleUpdateSettings],
+  );
+
   return {
     settings,
     loading,
     updateSettings: handleUpdateSettings,
+    setSiteEnabled,
   };
 }
